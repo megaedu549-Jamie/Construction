@@ -74,13 +74,17 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #home .meta dd{margin:0;font-weight:600}
 #home .meta.swap{animation:swap .6s var(--ease)}
 @keyframes swap{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-#home .counter{position:absolute;left:24px;bottom:2vh;display:flex;align-items:flex-start;gap:16px}
+/* 번호는 카드 위에 겹쳐 올라가고, 카드와 겹친 부분만 색이 반전된다(difference).
+   흰색 + difference = 배경(#ececec) 위에서는 거의 검정, 사진 위에서는 반전색. */
+#home{background:var(--bg)}  /* .view는 position:fixed라 따로 합성되므로, 번호 반전의 바탕이 될 배경색을 둔다 */
+#home .counter{position:absolute;z-index:120;left:24px;bottom:2vh;display:flex;align-items:flex-start;gap:16px;pointer-events:none;color:#fff;mix-blend-mode:difference}
+#home .counter .lab{color:#fff;opacity:.46}
 #home .counter .lab{margin-top:14px;white-space:nowrap}
 #home .num{font:700 clamp(110px,15vw,230px)/.8 var(--ui);letter-spacing:-.07em;transition:filter .45s,opacity .45s}
 #home .num.blur{filter:blur(14px);opacity:.25}
 #home .tot{font-weight:700;margin-top:8px}
 .stage{position:absolute;left:calc(22vw + 30px);right:31vw;top:0;bottom:0;perspective:1400px}
-.card{position:absolute;left:50%;top:50%;width:min(36vw,560px);aspect-ratio:4/3;margin:0;background:#d9d9d9;box-shadow:0 30px 60px -30px rgba(0,0,0,.35);
+.card{position:absolute;left:50%;top:50%;width:min(36vw,560px);aspect-ratio:4/3;margin:0;background:#d9d9d9;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 18px 40px -22px rgba(0,0,0,.4);
   transition:transform 1.05s var(--ease),opacity .8s,filter .8s;will-change:transform;cursor:pointer;overflow:hidden}
 .card img,.card video{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.92)}
 .card .cap{position:absolute;left:12px;bottom:10px;color:#fff;font-size:12px;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.5);opacity:0;transition:opacity .3s}
@@ -256,7 +260,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <!-- 고정 틀 -->
 <aside class="side">
   <a class="mark" href="#" data-go="home">YOO JAESEONG<sup>©</sup></a>
-  <div class="mini"><span>copyright 2026</span><span>seoul, kr</span><a href="tel:+821071207075">+82 10 7120 7075</a></div>
+  <div class="mini"><span>copyright 2026</span><span>seoul, kr</span></div>
 </aside>
 <header class="top">
   <nav class="nav" aria-label="메뉴">
@@ -316,7 +320,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div><h4>Role</h4><ul><li>Design director</li><li>Planning</li><li>Elevation</li><li>Approval</li><li>Construction management</li><li>Design management</li></ul></div>
     <div><h4>Based</h4><ul><li>Seoul, Korea</li><li><span>Projects in</span></li><li>Ulsan · Changwon · Haiphong</li><li>Cheonan · Songdo · Pyeongtaek</li></ul></div>
     <div><h4>Recognition</h4><ul><li>Transparency <span>— Special prize</span></li><li>Casa de Todos <span>— International competition</span></li><li>Maker Faire Seoul <span>— Extra work</span></li></ul></div>
-    <div><h4>Elsewhere</h4><ul><li><a href="https://instagram.com/jamie.ac.kr" target="_blank" rel="noopener">Instagram</a></li><li><a href="mailto:tdgo119@naver.com">tdgo119@naver.com</a></li><li><a href="tel:+821071207075">+82 10 7120 7075</a></li></ul></div>
+    <div><h4>Elsewhere</h4><ul><li><a href="https://instagram.com/jamie.ac.kr" target="_blank" rel="noopener">Instagram</a></li><li><a href="mailto:tdgo119@naver.com">tdgo119@naver.com</a></li></ul></div>
   </div>
 </section>
 
@@ -446,17 +450,33 @@ $("track").innerHTML = PROJECTS.map((p,i) =>
   `<div class="item" data-i="${i}"><span class="g">${esc(p.group)}</span><h3>${esc(p.short||p.name)}</h3><span class="dash"></span><p>${esc(p.desc)}</p></div>`).join("");
 const cards = [...$("stage").children], items = [...$("track").children];
 
-function pose(d){
-  if (mobile()){
-    if (d===0) return "translate(-50%,-50%) rotateX(6deg) rotateZ(-1.5deg)";
-    return `translate(-50%,${d<0?-180:120}%) rotateZ(${d<0?-6:6}deg) scale(.8)`;
+/* 보고 있는 작업(가운데)만 반듯하게 두고, 앞/뒤 작업은 원근감 있게 기울여
+   중심에 시선이 모이게 한다. 이전 작업은 오른쪽 위로, 다음 작업은 왼쪽 아래로 간격을 두고 멀어지며,
+   멀어질수록 작아지고 4·5번째 뒤 작업은 흐릿하게 보인다. */
+const TRAIL = {
+  desk: {
+    /* 바로 앞뒤 카드는 중심에서 떨어져 있고, 그 뒤 3~4장은 촘촘히 쌓인 채 멀어진다 */
+    prev: {x:[0,10,15,19,22,24],    y:[0,32,38,43,47,50], s:[1,.92,.85,.78,.72,.66]},
+    next: {x:[0,8,11,13.5,15.5,17], y:[0,34,40,45,49,52], s:[1,.92,.85,.78,.72,.66]}
+  },
+  mobile: {
+    prev: {x:[0,6,9,11.5,13.5,15],  y:[0,14,18,21,23,25], s:[1,.92,.85,.78,.72,.66]},
+    next: {x:[0,5,7,9,10.5,11.5],   y:[0,13,17,20,22,24], s:[1,.92,.85,.78,.72,.66]}
   }
-  if (d===0)  return "translate(-50%,-46%) rotateX(9deg) rotateY(-11deg) rotateZ(-2deg)";
-  if (d===-1) return "translate(-8%,-142%) rotateX(22deg) rotateY(-26deg) rotateZ(-9deg) scale(.68)";
-  if (d===-2) return "translate(14%,-196%) rotateX(28deg) rotateY(-30deg) rotateZ(-12deg) scale(.56)";
-  if (d<-2)   return "translate(30%,-260%) rotateX(30deg) rotateY(-30deg) rotateZ(-14deg) scale(.5)";
-  if (d===1)  return "translate(-74%,92%) rotateX(-6deg) rotateY(10deg) rotateZ(5deg) scale(.88)";
-  return "translate(-80%,170%) rotateX(-8deg) rotateY(12deg) rotateZ(7deg) scale(.8)";
+};
+/* [rotateX, rotateY, rotateZ] — 거리별 기울기(도).
+   이전 작업(오른쪽 위)은 rotateY를 크게 줘서 원근법으로 옆면을 보는 것처럼 세운다. */
+const TILT = {
+  prev: [[0,0,0],[8,-50,-3],[8,-56,-4],[8,-60,-5],[8,-62,-5],[8,-62,-5]],
+  next: [[0,0,0],[-5,8,4],[-6,9,5],[-6,9,6],[-7,10,6],[-7,10,6]]
+};
+function pose(d){
+  const a = Math.min(Math.abs(d), 5), t = (mobile() ? TRAIL.mobile : TRAIL.desk)[d < 0 ? "prev" : "next"];
+  const sx = d < 0 ? 1 : -1, sy = d < 0 ? -1 : 1;   /* 이전: 오른쪽 위 · 다음: 왼쪽 아래 */
+  const [rx, ry, rz] = (d < 0 ? TILT.prev : TILT.next)[a];
+  /* 카드 크기가 달라도 간격이 같도록 vw·vh(모바일은 svh) 단위로 둔다 */
+  const U = mobile() ? "svh" : "vh", k = mobile() ? .6 : 1;
+  return `translate(calc(-50% + ${sx*t.x[a]}vw),calc(-50% + ${sy*t.y[a]}${U})) rotateX(${rx*k}deg) rotateY(${ry*k}deg) rotateZ(${rz*k}deg) scale(${t.s[a]})`;
 }
 function render(){
   cards.forEach((c,i) => {
@@ -465,9 +485,14 @@ function render(){
     c.style.transform = pose(d);
     const width = ORIGINAL_WIDTH[PROJECTS[i].imgs[0]];
     if (width) c.style.maxWidth = width + "px";
-    c.style.opacity = mobile() ? (d===0 ? 1 : 0) : (d < -2 || d > 2 ? 0 : 1);
-    c.style.zIndex = 50 - Math.abs(d) + (d<0 ? 0 : 1);
-    c.style.filter = d===0 ? "none" : "grayscale(.2) brightness(.97)";
+    const a = Math.abs(d);
+    /* 앞뒤 4장까지 쌓여 보이다가 점점 옅어지며 사라진다 */
+    c.style.opacity = a > 4 ? 0 : [1, 1, .92, .62, .3][a];
+    c.style.pointerEvents = a > 4 ? "none" : "auto";
+    c.style.zIndex = 100 - a;
+    /* 1~2번째 뒤는 선명하게, 3·4번째 뒤는 흐릿하게 */
+    const blur = a >= 3 ? (a - 2) * 2 : 0;
+    c.style.filter = d===0 ? "none" : `grayscale(.15) brightness(${1 - a*.03})${blur ? ` blur(${blur}px)` : ""}`;
   });
   items.forEach((it,i) => it.classList.toggle("on", i===cur));
   const h = items[0].offsetHeight || 196;
