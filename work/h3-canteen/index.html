@@ -25,10 +25,10 @@ p{max-width:48ch}
 dl{display:flex;flex-wrap:wrap;gap:16px 32px;margin:24px 0 32px}
 dt{font-size:.82rem;color:#555}
 dd{margin:0;font-weight:600}
-.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start;gap:16px;margin-bottom:48px}
-.gallery img{display:block;max-width:100%;height:auto}
-.gallery img:first-child{grid-column:1/-1}
+.work-gallery{margin-bottom:48px}
 </style>
+<link rel="stylesheet" href="/work/gallery.css">
+<script src="/work/gallery.js" defer></script>
 </head>
 <body>
 <header><a href="/">YOO JAESEONG</a><a href="/#work">전체 작업</a></header>
@@ -36,13 +36,13 @@ dd{margin:0;font-weight:600}
   <h1>H3 Canteen</h1>
   <p>하이퐁 생산단지의 직원식당. 기둥 사이 넓은 홀을 색 좌석과 격자 조명으로 나눠 많은 인원이 편하게 식사하도록 했습니다.</p>
   <dl>
-      <div><dt>유형</dt><dd>Plant interior</dd></div>
-      <div><dt>위치</dt><dd>Haiphong, Vietnam</dd></div>
-      <div><dt>역할</dt><dd>Interior Design &amp; Contractor Management</dd></div>
+      <div><dt>Type</dt><dd>Plant interior</dd></div>
+      <div><dt>Location</dt><dd>Haiphong, Vietnam</dd></div>
+      <div><dt>Role</dt><dd>Interior Design &amp; Contractor Management</dd></div>
   </dl>
-  <section class="gallery" aria-label="프로젝트 이미지">
-    <img src="/portfolio/img/h3c-1.jpg" alt="H3 Canteen 프로젝트 이미지 1" width="1252" height="760" decoding="async">
-    <img src="/portfolio/img/h3c-2.jpg" alt="H3 Canteen 프로젝트 이미지 2" width="564" height="282" loading="lazy" decoding="async">
+  <section class="work-gallery" aria-label="프로젝트 이미지">
+    <a class="work-photo" href="/portfolio/img/h3c-1.jpg" data-bounds="1252,760,0,0,1252,760"><img src="/portfolio/img/h3c-1.jpg" alt="H3 Canteen · 1" width="1252" height="760" decoding="async"></a>
+    <a class="work-photo" href="/portfolio/img/h3c-2.jpg" data-bounds="564,282,0,0,564,282" data-enhance><img src="/portfolio/img/h3c-2.jpg" alt="H3 Canteen · 2" width="564" height="282" loading="lazy" decoding="async"></a>
   </section>
 </main>
 </body>

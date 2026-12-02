@@ -25,10 +25,10 @@ p{max-width:48ch}
 dl{display:flex;flex-wrap:wrap;gap:16px 32px;margin:24px 0 32px}
 dt{font-size:.82rem;color:#555}
 dd{margin:0;font-weight:600}
-.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start;gap:16px;margin-bottom:48px}
-.gallery img{display:block;max-width:100%;height:auto}
-.gallery img:first-child{grid-column:1/-1}
+.work-gallery{margin-bottom:48px}
 </style>
+<link rel="stylesheet" href="/work/gallery.css">
+<script src="/work/gallery.js" defer></script>
 </head>
 <body>
 <header><a href="/">YOO JAESEONG</a><a href="/#work">전체 작업</a></header>
@@ -36,18 +36,29 @@ dd{margin:0;font-weight:600}
   <h1>Skunk Works</h1>
   <p>높은 천장의 660㎡ 대형 카페. 흰 바탕에 선형 조명과 목재 좌석을 더해 넓은 홀을 여러 머무는 자리로 나눴습니다.</p>
   <dl>
-      <div><dt>유형</dt><dd>Cafe</dd></div>
-      <div><dt>위치</dt><dd>Ulsan</dd></div>
-      <div><dt>면적</dt><dd>660㎡</dd></div>
-      <div><dt>연도</dt><dd>2019</dd></div>
-      <div><dt>역할</dt><dd>Interior Design Lead</dd></div>
+      <div><dt>Type</dt><dd>Cafe</dd></div>
+      <div><dt>Location</dt><dd>Ulsan</dd></div>
+      <div><dt>Area</dt><dd>660㎡</dd></div>
+      <div><dt>Year</dt><dd>2019</dd></div>
+      <div><dt>Role</dt><dd>Interior Design Lead</dd></div>
   </dl>
-  <section class="gallery" aria-label="프로젝트 이미지">
-    <img src="/portfolio/img/skunk-r1.jpg" alt="Skunk Works 프로젝트 이미지 1" width="545" height="376" decoding="async">
-    <img src="/portfolio/img/skunk-r2.jpg" alt="Skunk Works 프로젝트 이미지 2" width="648" height="459" loading="lazy" decoding="async">
-    <img src="/portfolio/img/skunk-grid.jpg" alt="Skunk Works 프로젝트 이미지 3" width="849" height="472" loading="lazy" decoding="async">
-    <img src="/portfolio/img/skunk-m1.jpg" alt="Skunk Works 프로젝트 이미지 4" width="357" height="436" loading="lazy" decoding="async">
-    <img src="/portfolio/img/skunk-m2.jpg" alt="Skunk Works 프로젝트 이미지 5" width="336" height="437" loading="lazy" decoding="async">
+  <section class="work-gallery" aria-label="프로젝트 이미지">
+    <a class="work-photo" href="/portfolio/img/skunk-r1.jpg" data-bounds="545,376,0,0,545,376" data-enhance><img src="/portfolio/img/skunk-r1.jpg" alt="Skunk Works · 1" width="545" height="376" decoding="async"></a>
+    <a class="work-photo" href="/portfolio/img/skunk-r2.jpg" data-bounds="648,459,0,0,648,459" data-enhance><img src="/portfolio/img/skunk-r2.jpg" alt="Skunk Works · 2" width="648" height="459" loading="lazy" decoding="async"></a>
+    <a class="work-photo" href="/portfolio/img/skunk-grid.jpg" data-bounds="849,472,4,4,209,154" data-enhance><img src="/portfolio/img/skunk-grid.jpg" alt="Skunk Works · 3.1" width="849" height="472" loading="lazy" decoding="async"></a>
+    <a class="work-photo" href="/portfolio/img/skunk-grid.jpg" data-bounds="849,472,216,4,421,154" data-enhance><img src="/portfolio/img/skunk-grid.jpg" alt="Skunk Works · 3.2" width="849" height="472" loading="lazy" decoding="async"></a>
+    <a class="work-photo" href="/portfolio/img/skunk-grid.jpg" data-bounds="849,472,428,4,633,154" data-enhance><img src="/portfolio/img/skunk-grid.jpg" alt="Skunk Works · 3.3" width="849" height="472" loading="lazy" decoding="async"></a>
+    <a class="work-photo" href="/portfolio/img/skunk-grid.jpg" data-bounds="849,472,640,4,842,154" data-enhance><img src="/portfolio/img/skunk-grid.jpg" alt="Skunk Works · 3.4" width="849" height="472" loading="lazy" decoding="async"></a>
+    <a class="work-photo" href="/portfolio/img/skunk-grid.jpg" data-bounds="849,472,4,161,209,311" data-enhance><img src="/portfolio/img/skunk-grid.jpg" alt="Skunk Works · 3.5" width="849" height="472" loading="lazy" decoding="async"></a>
+    <a class="work-photo" href="/portfolio/img/skunk-grid.jpg" data-bounds="849,472,216,161,421,311" data-enhance><img src="/portfolio/img/skunk-grid.jpg" alt="Skunk Works · 3.6" width="849" height="472" loading="lazy" decoding="async"></a>
+    <a class="work-photo" href="/portfolio/img/skunk-grid.jpg" data-bounds="849,472,428,161,633,311" data-enhance><img src="/portfolio/img/skunk-grid.jpg" alt="Skunk Works · 3.7" width="849" height="472" loading="lazy" decoding="async"></a>
+    <a class="work-photo" href="/portfolio/img/skunk-grid.jpg" data-bounds="849,472,640,161,842,311" data-enhance><img src="/portfolio/img/skunk-grid.jpg" alt="Skunk Works · 3.8" width="849" height="472" loading="lazy" decoding="async"></a>
+    <a class="work-photo" href="/portfolio/img/skunk-grid.jpg" data-bounds="849,472,4,318,209,468" data-enhance><img src="/portfolio/img/skunk-grid.jpg" alt="Skunk Works · 3.9" width="849" height="472" loading="lazy" decoding="async"></a>
+    <a class="work-photo" href="/portfolio/img/skunk-grid.jpg" data-bounds="849,472,216,318,421,468" data-enhance><img src="/portfolio/img/skunk-grid.jpg" alt="Skunk Works · 3.10" width="849" height="472" loading="lazy" decoding="async"></a>
+    <a class="work-photo" href="/portfolio/img/skunk-grid.jpg" data-bounds="849,472,428,318,633,468" data-enhance><img src="/portfolio/img/skunk-grid.jpg" alt="Skunk Works · 3.11" width="849" height="472" loading="lazy" decoding="async"></a>
+    <a class="work-photo" href="/portfolio/img/skunk-grid.jpg" data-bounds="849,472,640,318,842,468" data-enhance><img src="/portfolio/img/skunk-grid.jpg" alt="Skunk Works · 3.12" width="849" height="472" loading="lazy" decoding="async"></a>
+    <a class="work-photo" href="/portfolio/img/skunk-m1.jpg" data-bounds="357,436,0,0,357,436" data-enhance><img src="/portfolio/img/skunk-m1.jpg" alt="Skunk Works · 4" width="357" height="436" loading="lazy" decoding="async"></a>
+    <a class="work-photo" href="/portfolio/img/skunk-m2.jpg" data-bounds="336,437,0,0,336,437" data-enhance><img src="/portfolio/img/skunk-m2.jpg" alt="Skunk Works · 5" width="336" height="437" loading="lazy" decoding="async"></a>
   </section>
 </main>
 </body>
