@@ -116,8 +116,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .proj-b p{grid-column:2;margin:0;font:500 15px/1.65 var(--kr);max-width:46ch}
 .proj-b dl{grid-column:3;display:grid;grid-template-columns:auto 1fr;gap:6px 22px;margin:0;font-size:13px}
 .proj-b dt{color:var(--mute)}.proj-b dd{margin:0;font-weight:600}
-.shots{columns:3 260px;column-gap:14px;margin-left:90px}
-.shots img{width:100%;display:block;margin:0 0 14px;break-inside:avoid;background:#ddd}
+.shots{margin-left:90px}
+.proj-h a{text-decoration-thickness:1px;text-underline-offset:.15em}
 
 /* ---------- ABOUT ---------- */
 .about-top{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:40px;align-items:start}
@@ -201,11 +201,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 :where(a,button):focus-visible{outline:2px solid currentColor;outline-offset:4px}
 #contact:not([open]){display:none}
 #contact{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:16px;border:0;overflow:auto}
-#copyMail{padding:4px 7px;border:1px solid currentColor;border-radius:3px;color:inherit}
+#mailHi{color:inherit;font:inherit;text-align:left;text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
 .work-controls{position:absolute;z-index:55;bottom:20px;right:24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}
 .work-controls :is(a,button){display:inline-flex;align-items:center;justify-content:center;color:var(--ink);padding:8px;min-height:44px;background:var(--bg);text-decoration:underline;text-underline-offset:3px}
 .work-controls button:disabled{opacity:.45}
-.shots img[style]{max-width:var(--original-width)}
 @media(max-width:900px){
   #home{height:auto;min-height:calc(100svh - 60px);display:grid;grid-template-rows:minmax(220px,48svh) auto auto;align-content:start;padding-bottom:16px}
   #home .stage{position:relative;inset:0}
@@ -232,6 +231,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #intro .skip{position:absolute;top:max(16px,env(safe-area-inset-top));right:4vw;z-index:1;padding:10px 14px;min-height:44px;background:#fff;color:var(--ink);border:1px solid currentColor;border-radius:3px}
 @media (prefers-reduced-motion:reduce){*,*::before{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
+<link rel="stylesheet" href="/work/gallery.css">
+<script src="/work/gallery.js" defer></script>
 </head>
 <body>
 
@@ -322,7 +323,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <h2 id="hiT">Say Hi !</h2>
     <dl>
       <div><dt>Name</dt><dd><span class="kr">유재성</span> Yoo, Jaeseong</dd></div>
-      <div><dt>Contact</dt><dd><a href="mailto:tdgo119@naver.com" id="mailHi">tdgo119@naver.com</a> <button id="copyMail" type="button">복사</button><span class="copied" id="copied" role="status"></span></dd></div>
+      <div><dt>Contact</dt><dd><button id="mailHi" type="button" aria-label="이메일 주소 복사: tdgo119@naver.com">tdgo119@naver.com</button><span class="copied" id="copied" role="status"></span></dd></div>
       <div><dt>Work</dt><dd>Construction / Design / ETC</dd></div>
       <div><dt>Instagram</dt><dd><a href="https://instagram.com/jamie.ac.kr" target="_blank" rel="noopener">Jamie.ac.kr</a></dd></div>
     </dl>
@@ -335,16 +336,16 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 const IMG = "portfolio/img/";
 const ORIGINAL_WIDTH = {"mars-3":365,"mars-1":365,"mars-5":344,"mars-2":365,"mars-s1":301,"mars-s2":299,"mars-s3":299,"mars-s4":299,"mars-6":344,"skunk-r1":545,"skunk-r2":648,"skunk-m1":357,"skunk-m2":336,"hb-arch":613,"hb-iso":527,"h3c-2":564,"lg-1":600,"h3-2":631,"h3-3":631,"lotte-k1":499};
 const PROJECTS = [
-  {group:"Interior", name:"Mars Roasters", share:true, type:"Cafe", area:"150㎡", loc:"Ulsan", role:"Design director",
+  {group:"Interior", name:"Mars Roasters", type:"Cafe", area:"150㎡", loc:"Ulsan", role:"Design director",
    desc:"어두운 석재와 낮은 조도로 로스팅의 깊이를 담은 카페. 바 카운터와 돌 오브제 하나에 시선이 모이도록 공간을 비웠습니다.",
    imgs:["mars-3","mars-1","mars-5","mars-w","mars-2","mars-s1","mars-s2","mars-s3","mars-s4","mars-6"]},
-  {group:"Interior", name:"Skunk Works", share:true, type:"Cafe", area:"660㎡", loc:"Ulsan", year:"2019", role:"Interior Design Lead",
+  {group:"Interior", name:"Skunk Works", type:"Cafe", area:"660㎡", loc:"Ulsan", year:"2019", role:"Interior Design Lead",
    desc:"높은 천장의 660㎡ 대형 카페. 흰 바탕에 선형 조명과 목재 좌석을 더해 넓은 홀을 여러 머무는 자리로 나눴습니다.",
    imgs:["skunk-r1","skunk-r2","skunk-grid","skunk-m1","skunk-m2"]},
   {group:"Interior", name:"Hanbok Nara", type:"Hanbok store", area:"198㎡", loc:"Ulsan", role:"Design director",
    desc:"흰 벽과 둥근 니치, 따뜻한 간접조명으로 한복이 돋보이는 매장. 전시·상담·피팅 동선을 한 평면에 정리했습니다.",
    imgs:["hb-r1","hb-r2","hb-grid","hb-arch","hb-iso"]},
-  {group:"Plant · Architecture", name:"H3 Canteen", share:true, type:"Plant interior", area:"—", loc:"Haiphong, Vietnam", role:"Interior Design & Contractor Management",
+  {group:"Plant · Architecture", name:"H3 Canteen", type:"Plant interior", area:"—", loc:"Haiphong, Vietnam", role:"Interior Design & Contractor Management",
    desc:"하이퐁 생산단지의 직원식당. 기둥 사이 넓은 홀을 색 좌석과 격자 조명으로 나눠 많은 인원이 편하게 식사하도록 했습니다.",
    imgs:["h3c-1","h3c-2"]},
   {group:"Plant · Architecture", name:"LG Electronics Integrated Laboratory", short:"LG Integrated Lab", type:"Plant", area:"—", loc:"Changwon", role:"Planning, Elevation, Approval",
@@ -410,6 +411,9 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const two = n => String(n).padStart(2,"0");
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const projectUrl = p => "/work/" + slug(p.name) + "/";
+const PHOTO_BOUNDS = {"ac-04":"1807,1164,112,18,1720,1164","ac-05":"1807,1170,108,24,1708,1170","ac-07":"1812,1168,109,24,1708,1168","ac-09":"1812,1172,107,24,1712,1172","ac-10":"1817,1170,33,23,1817,1170","ac-12":"1812,1170,0,24,1708,1051","ac-13":"1812,1170,108,23,1812,1170","ac-14":"1812,1046,104,25,1709,931","ac-16":"1819,1168,0,20,1819,1070","ac-17":"1813,1169,110,24,1813,1169","ac-18":"1812,1176,107,23,1708,1176","ac-19":"829,931,111,24,805,931","ac-20":"1812,1168,107,26,1706,1084","ac-21":"1819,1170,109,24,1819,1170","ac-28":"1777,1213,25,24,1753,1188","ai-dyn-ap":"2400,715,0,0,2400,715","ai-dyn-cover":"1188,891,0,0,1188,891","ai-dyn-net":"2400,1152,0,0,2400,1152","ai-dyn-routing":"2400,594,0,0,2400,594","ai-mail-1":"1600,1200,0,0,1600,1200","ai-mail-2":"1600,1200,0,0,1600,1200","ai-markup":"1780,1040,0,0,1780,1040","ai-pv5-3":"1800,1012,0,0,1800,1012","ai-pv5-4":"1800,1012,0,0,1800,1012","ai-pv5-5":"1800,1012,0,0,1800,1012","ai-pv5-6":"1800,1012,0,0,1800,1012","ai-pv5-7":"1800,1012,0,0,1800,1012","ai-pv5-cover":"1380,1035,0,0,1380,1035","h3-1":"1483,1049,0,0,1483,1049","h3-2":"631,374,0,0,631,374","h3-3":"631,374,0,0,631,374","h3c-1":"1252,760,0,0,1252,760","h3c-2":"564,282,0,0,564,282","hb-arch":"613,434,0,0,613,434","hb-grid":"849,550,0,0,849,550","hb-iso":"527,385,4,4,527,385","hb-r1":"723,512,0,0,723,512","hb-r2":"723,512,0,0,723,512","lg-1":"600,424,0,0,600,424","lotte-cheonan":"1227,980,0,0,1227,980","lotte-k1-aerial":"1269,952,0,0,1269,952","lotte-k1":"499,335,0,0,499,335","lotte-pyeongtaek-2":"1309,853,0,0,1309,853","lotte-pyeongtaek":"1536,879,0,0,1536,879","mars-1":"365,547,0,0,365,547","mars-2":"365,547,0,0,365,547","mars-3":"365,547,0,0,365,547","mars-5":"344,451,0,0,344,451","mars-6":"344,452,0,0,344,452","mars-s1":"301,318,7,0,301,318","mars-s2":"299,318,0,0,299,318","mars-s3":"299,318,0,0,299,318","mars-s4":"299,318,0,4,299,318","mars-w":"792,464,0,0,792,464","skunk-grid":"849,472,0,0,849,472","skunk-m1":"357,436,0,0,357,436","skunk-m2":"336,437,0,0,336,437","skunk-r1":"545,376,0,0,545,376","skunk-r2":"648,459,0,0,648,459"};
+const PHOTO_PANELS = {"hb-grid":["849,550,4,4,278,271","849,550,285,4,560,271","849,550,567,4,842,271","849,550,4,278,278,545","849,550,285,278,560,545","849,550,567,278,842,545"],"skunk-grid":["849,472,4,4,209,154","849,472,216,4,421,154","849,472,428,4,633,154","849,472,640,4,842,154","849,472,4,161,209,311","849,472,216,161,421,311","849,472,428,161,633,311","849,472,640,161,842,311","849,472,4,318,209,468","849,472,216,318,421,468","849,472,428,318,633,468","849,472,640,318,842,468"],"ac-04":["1807,1164,117,78,732,506","1807,1164,1028,31,1714,1020"],"ac-05":["1807,1170,117,31,1698,911"],"ac-07":["1812,1168,117,31,1710,922"],"ac-09":["1812,1172,117,31,1710,922"],"ac-12":["1812,1170,1008,31,1695,1047"],"ac-14":["1812,1046,117,125,1703,945"],"ac-16":["1819,1168,118,31,1341,627","1819,1168,0,737,1811,1074"],"ac-18":["1812,1176,117,31,1703,922"],"ac-19":["829,931,112,28,452,275","829,931,112,340,801,735"],"ac-20":["1812,1168,117,86,1703,789"],"ac-28":["1777,1213,15,61,781,506","1777,1213,858,31,1746,590"]};
 const N = PROJECTS.length;
 const intro = $("intro");
 const mobile = () => matchMedia("(max-width:900px)").matches;
@@ -484,7 +488,7 @@ addEventListener("wheel", e => {
   go(cur + (acc > 0 ? 1 : -1)); acc = 0; lock = now + 720;
 }, {passive:false});
 addEventListener("keydown", e => {
-  if (view !== "home" || intro.open || $("contact").open || e.defaultPrevented || e.target.closest?.("a,button,input,textarea,select")) return;
+  if (view !== "home" || intro.open || $("contact").open || document.querySelector(".work-photo-viewer[open]") || e.defaultPrevented || e.target.closest?.("a,button,input,textarea,select")) return;
   if (["ArrowDown","PageDown"," "].includes(e.key)){ e.preventDefault(); go(cur+1); }
   if (["ArrowUp","PageUp"].includes(e.key)){ e.preventDefault(); go(cur-1); }
 });
@@ -502,10 +506,15 @@ PROJECTS.forEach((p,i) => {
 $("workIdx").innerHTML = idx + "</div>";
 $("workList").innerHTML = PROJECTS.map((p,i) => `
   <article class="proj" id="p-${slug(p.name)}">
-    <div class="proj-h"><span class="n">${two(i+1)}</span><h2>${esc(p.name)}</h2></div>
-    <div class="proj-b"><p>${esc(p.desc)}${p.share ? `<br><a href="/work/${slug(p.name)}/">프로젝트 개별 링크</a>` : ""}</p>
+    <div class="proj-h"><span class="n">${two(i+1)}</span><h2>${p.imgs.length >= 4 ? `<a href="${projectUrl(p)}">${esc(p.name)}</a>` : esc(p.name)}</h2></div>
+    <div class="proj-b"><p>${esc(p.desc)}</p>
       <dl>${[["Group",p.group],["Type",p.type],["Area",p.area],["Location",p.loc],["Year",p.year],["Role",p.role]].filter(([,v])=>v&&v!=="—").map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl></div>
-    <div class="shots">${p.imgs.map(n => `<img loading="lazy" src="${IMG}${n}.jpg" alt="${esc(p.name)}"${ORIGINAL_WIDTH[n] ? ` style="--original-width:${ORIGINAL_WIDTH[n]}px"` : ""}>`).join("")}</div>
+    <div class="shots work-gallery">${p.imgs.flatMap((name, j) => {
+      const src = IMG + name + ".jpg";
+      const regions = PHOTO_PANELS[name] || [PHOTO_BOUNDS[name]];
+      const enhance = ORIGINAL_WIDTH[name] || name.startsWith("ac-") || PHOTO_PANELS[name];
+      return regions.map((bounds, k) => `<a class="work-photo" href="${src}" data-bounds="${bounds}"${enhance ? " data-enhance" : ""}><img loading="lazy" decoding="async" src="${src}" alt="${esc(p.name)} · ${j + 1}${regions.length > 1 ? "." + (k + 1) : ""}"></a>`);
+    }).join("")}</div>
   </article>`).join("");
 
 /* ---------- TOOLS ---------- */
@@ -555,7 +564,7 @@ function closeHi(){
 $("contact").addEventListener("cancel", e => { e.preventDefault(); closeHi(); });
 $("closeHi").onclick = closeHi;
 $("contact").addEventListener("click", e => { if (e.target === $("contact")) closeHi(); });
-$("copyMail").addEventListener("click", async () => {
+$("mailHi").addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText($("mailHi").textContent.trim());
     $("copied").textContent = "복사됨";
