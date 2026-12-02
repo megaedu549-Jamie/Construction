@@ -11,8 +11,8 @@
 
   const css = `
 html.hudc,html.hudc *{cursor:none!important}
-html.hudc dialog[open],html.hudc dialog[open] *{cursor:auto!important}
-html.hudc dialog[open] :is(a,button){cursor:pointer!important}
+html.hudc dialog[open]:not(#contact),html.hudc dialog[open]:not(#contact) *{cursor:auto!important}
+html.hudc dialog[open]:not(#contact) :is(a,button){cursor:pointer!important}
 html.hudc input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=reset]):not([type=color]):not([type=file]),
 html.hudc textarea,html.hudc [contenteditable=""],html.hudc [contenteditable="true"]{cursor:text!important}
 #hudc{position:fixed;inset:0;pointer-events:none;z-index:2147483646;contain:strict}
@@ -73,7 +73,17 @@ html.hudc textarea,html.hudc [contenteditable=""],html.hudc [contenteditable="tr
 
   function mount() {
     document.head.appendChild(st);
-    document.body.appendChild(box);
+    const contact = document.getElementById("contact");
+    function placeCursor() {
+      const host = contact?.open ? contact : document.body;
+      host.appendChild(box);
+    }
+    placeCursor();
+    if (contact) {
+      new MutationObserver(placeCursor).observe(contact, {
+        attributes: true, attributeFilter: ["open"]
+      });
+    }
     addEventListener("pointermove", onMove, { passive: true });
     addEventListener("pointerdown", e => { if (e.pointerType === "mouse") box.classList.add("down"); }, { passive: true });
     addEventListener("pointerup", () => box.classList.remove("down"), { passive: true });
