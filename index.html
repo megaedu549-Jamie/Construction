@@ -231,6 +231,15 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #intro .skip{position:absolute;top:max(16px,env(safe-area-inset-top));right:4vw;z-index:1;padding:10px 14px;min-height:44px;background:#fff;color:var(--ink);border:1px solid currentColor;border-radius:3px}
 @media (prefers-reduced-motion:reduce){*,*::before{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 .proj-h a:hover,.proj-h a:focus-visible{color:var(--red)}
+#intro .skip{width:72px;height:60px;padding:0;border:0;border-radius:30px;background:#fff}
+#intro .skip::before{content:"";display:block;width:64px;height:56px;margin:auto;background:url("/img/intro-hands.png") no-repeat right center / auto 56px}
+#intro .skip:is(:hover,:focus-visible)::before{background-position:left center}
+#contact .hi{position:relative;isolation:isolate;transform:none;animation:none;box-shadow:none;background:transparent;width:min(630px,100%);padding:clamp(56px,8vw,80px) clamp(34px,8vw,72px)}
+#contact .hi::before{content:"";position:absolute;inset:-12px -4px;z-index:-1;background:url("/img/contact-brush.svg") center/100% 100% no-repeat}
+#contact .contact-portrait{position:absolute;top:6%;right:8%;width:clamp(56px,10vw,90px);aspect-ratio:1;border-radius:50%;object-fit:cover}
+#contact .hi h2{padding-right:72px}
+#contact .hi dt{color:#ccc}
+#contact .hi dd{overflow-wrap:anywhere}
 </style>
 <link rel="stylesheet" href="/work/gallery.css">
 <script src="/work/gallery.js" defer></script>
@@ -241,7 +250,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   <div class="tag" aria-hidden="true"><b>Interior · Architecture · Construction</b><span class="lab">Portfolio Vol.1 — Seoul, KR</span></div>
   <div class="name" aria-hidden="true"><span><i>YOO</i></span><span><i>JAESEONG</i></span></div>
   <div class="wipe" aria-hidden="true"></div>
-  <button class="skip" id="skipIntro" type="button">건너뛰기</button>
+  <button class="skip" id="skipIntro" type="button" aria-label="인트로 건너뛰기"></button>
 </dialog>
 
 <!-- 고정 틀 -->
@@ -321,7 +330,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <!-- CONTACT -->
 <dialog id="contact" aria-labelledby="hiT">
   <div class="hi">
-    <h2 id="hiT">Say Hi !</h2>
+    <img class="contact-portrait" src="/img/contact-portrait.png" alt="유재성 일러스트"><h2 id="hiT">Say Hi !</h2>
     <dl>
       <div><dt>Name</dt><dd><span class="kr">유재성</span> Yoo, Jaeseong</dd></div>
       <div><dt>Contact</dt><dd><button id="mailHi" type="button" aria-label="이메일 주소 복사: tdgo119@naver.com">tdgo119@naver.com</button><span class="copied" id="copied" role="status"></span></dd></div>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" preserveAspectRatio="none">
+  <defs><filter id="bristle" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".055 .14" numOctaves="3" result="grain"/><feDisplacementMap in="SourceGraphic" in2="grain" scale="17"/></filter></defs>
+  <g filter="url(#bristle)">
+    <path fill="#f03636" d="M17 64Q69 33 207 28L244 15 329 26 379 13 472 31 549 38 584 83 590 268 562 309 474 318 421 339 359 326 281 346 230 331 146 342 81 320 36 309 13 256Z"/>
+    <path fill="#161616" d="M8 91Q14 49 75 46L237 34 405 37 536 46Q582 47 585 94L598 253Q595 299 555 304L381 315 177 310 56 323Q14 310 10 268Z"/>
+  </g>
+</svg>
