@@ -214,6 +214,7 @@ body.m-scaf .d-only,body.m-shor .b-only,.kind-row,body:not(.m-shor):not(.m-scaf)
         <button class="btn sm" id="bImport">PDF·그림 추가</button>
         <input type="file" id="impFile" accept=".pdf,.png,.jpg,.jpeg" multiple hidden>
         <button class="btn sm" id="bReseed" title="지운 기본 도면을 다시 넣습니다">기본 도면 복원</button>
+        <button class="btn sm" id="bLibClear" title="저장된 PDF·도면을 모두 지웁니다">전체 삭제</button>
       </div>
       <div class="status" id="impStatus"></div>
       <div class="lib" id="lib"></div>
@@ -712,6 +713,7 @@ async function dbAll(){const d=await db();return new Promise(r=>{const q=d.trans
 async function dbGet(id){const d=await db();return new Promise(r=>{const q=d.transaction("drawings").objectStore("drawings").get(id);q.onsuccess=()=>r(q.result)})}
 async function dbPut(rec){const d=await db();return new Promise(r=>{const t=d.transaction("drawings","readwrite");t.objectStore("drawings").put(rec);t.oncomplete=()=>r()})}
 async function dbDel(id){const d=await db();return new Promise(r=>{const t=d.transaction("drawings","readwrite");t.objectStore("drawings").delete(id);t.oncomplete=()=>r()})}
+async function dbClear(){const d=await db();return new Promise(r=>{const t=d.transaction("drawings","readwrite");t.objectStore("drawings").clear();t.oncomplete=()=>r()})}
 let LIB=[];
 async function seedPack(force){
   const st=$("#impStatus"),done=load(KEY+".seeded",false);let list=SEED,ver=true;
@@ -998,6 +1000,10 @@ $("#bFit").onclick=async()=>{const p=pageOf(CUR),img=await imgOf(p.img);if(img){
 $("#bDel").onclick=()=>{if(SEL>=0){pageOf(CUR).marks.splice(SEL,1);SEL=-1;save();draw()}};
 $("#bClear").onclick=()=>{pageOf(CUR).marks=[];SEL=-1;save();draw()};
 $("#bImport").onclick=()=>$("#impFile").click();
+$("#bLibClear").onclick=async function(){const b=this;
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent="정말 전체 삭제?";setTimeout(()=>{delete b.dataset.sure;b.textContent="전체 삭제"},3500);return}
+  delete b.dataset.sure;b.textContent="전체 삭제";
+  await dbClear();IMG.clear();await refreshLib();draw();toast("도면을 모두 삭제했습니다. 필요하면 '기본 도면 복원'을 누르세요")};
 $("#bReseed").onclick=async()=>{await seedSamples(true);await refreshLib();toast("기본 도면을 다시 넣었습니다")};
 async function autoPlan(){
   if(!isFw())return;const fl=(S.fw.floor||"").trim();if(!fl)return;
