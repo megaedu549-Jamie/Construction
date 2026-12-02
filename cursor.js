@@ -11,6 +11,8 @@
 
   const css = `
 html.hudc,html.hudc *{cursor:none!important}
+html.hudc dialog[open],html.hudc dialog[open] *{cursor:auto!important}
+html.hudc dialog[open] :is(a,button){cursor:pointer!important}
 html.hudc input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=reset]):not([type=color]):not([type=file]),
 html.hudc textarea,html.hudc [contenteditable=""],html.hudc [contenteditable="true"]{cursor:text!important}
 #hudc{position:fixed;inset:0;pointer-events:none;z-index:2147483646;contain:strict}

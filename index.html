@@ -230,6 +230,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #intro::backdrop{background:transparent}
 #intro .skip{position:absolute;top:max(16px,env(safe-area-inset-top));right:4vw;z-index:1;padding:10px 14px;min-height:44px;background:#fff;color:var(--ink);border:1px solid currentColor;border-radius:3px}
 @media (prefers-reduced-motion:reduce){*,*::before{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.proj-h a:hover,.proj-h a:focus-visible{color:var(--red)}
 </style>
 <link rel="stylesheet" href="/work/gallery.css">
 <script src="/work/gallery.js" defer></script>
@@ -506,7 +507,7 @@ PROJECTS.forEach((p,i) => {
 $("workIdx").innerHTML = idx + "</div>";
 $("workList").innerHTML = PROJECTS.map((p,i) => `
   <article class="proj" id="p-${slug(p.name)}">
-    <div class="proj-h"><span class="n">${two(i+1)}</span><h2>${p.imgs.length >= 4 ? `<a href="${projectUrl(p)}">${esc(p.name)}</a>` : esc(p.name)}</h2></div>
+    <div class="proj-h"><span class="n">${two(i+1)}</span><h2>${(p.imgs.length >= 4 || p.short === "Songdo K1") ? `<a href="${projectUrl(p)}">${esc(p.name)}</a>` : esc(p.name)}</h2></div>
     <div class="proj-b"><p>${esc(p.desc)}</p>
       <dl>${[["Group",p.group],["Type",p.type],["Area",p.area],["Location",p.loc],["Year",p.year],["Role",p.role]].filter(([,v])=>v&&v!=="—").map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl></div>
     <div class="shots work-gallery">${p.imgs.flatMap((name, j) => {
