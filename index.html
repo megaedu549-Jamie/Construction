@@ -547,7 +547,7 @@ PROJECTS.forEach((p,i) => {
 $("workIdx").innerHTML = idx + "</div>";
 $("workList").innerHTML = PROJECTS.map((p,i) => `
   <article class="proj" id="p-${slug(p.name)}">
-    <div class="proj-h"><span class="n">${two(i+1)}</span><h2>${(p.imgs.length >= 4 || p.short === "Songdo K1") ? `<a href="${projectUrl(p)}">${esc(p.name)}</a>` : esc(p.name)}</h2></div>
+    <div class="proj-h"><span class="n">${two(i+1)}</span><h2>${(p.imgs.length >= 4 || p.short === "Songdo K1" || p.name === "Transparency") ? `<a href="${projectUrl(p)}">${esc(p.name)}</a>` : esc(p.name)}</h2></div>
     <div class="proj-b"><p>${esc(p.desc)}</p>
       <dl>${[["Group",p.group],["Type",p.type],["Area",p.area],["Location",p.loc],["Year",p.year],["Role",p.role]].filter(([,v])=>v&&v!=="—").map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl></div>
     <div class="shots work-gallery">${p.video && p.video !== "pv5-demo" ? (p.videos || [p.video]).map((v, k) => `<video src="${IMG}${v}.mp4" ${k === 0 ? `poster="${IMG}${p.poster || p.imgs[0]}.jpg" autoplay ` : 'preload="metadata" '}loop muted playsinline controls style="display:block;width:100%;height:auto;margin-bottom:12px;background:#000" aria-label="${esc(p.name)} 영상 ${k + 1}"></video>`).join("") : ""}${p.imgs.flatMap((name, j) => {
