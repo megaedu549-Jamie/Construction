@@ -545,19 +545,26 @@ PROJECTS.forEach((p,i) => {
   idx += `<a href="#work/${slug(p.name)}"><span class="im">${thumb(p, "", true)}</span><span class="t">${esc(p.short||p.name)}<span>${two(i+1)}</span></span></a>`;
 });
 $("workIdx").innerHTML = idx + "</div>";
-$("workList").innerHTML = PROJECTS.map((p,i) => `
+/* 작은 목록에는 영상·사진 항목을 최대 4개까지만 보이고, 항목이 2개를 넘으면 제목에서 상세 페이지로 이동 */
+const MAX_SHOTS = 4;
+const workItems = p => {
+  const items = [];
+  if (p.video && p.video !== "pv5-demo") (p.videos || [p.video]).forEach((v, k) => items.push(`<video src="${IMG}${v}.mp4" ${k === 0 ? `poster="${IMG}${p.poster || p.imgs[0]}.jpg" autoplay ` : 'preload="metadata" '}loop muted playsinline controls style="display:block;width:100%;height:auto;margin-bottom:12px;background:#000" aria-label="${esc(p.name)} 영상 ${k + 1}"></video>`));
+  p.imgs.forEach((name, j) => {
+    const src = IMG + name + ".jpg";
+    const regions = PHOTO_PANELS[name] || [PHOTO_BOUNDS[name]];
+    const enhance = ORIGINAL_WIDTH[name] || name.startsWith("ac-") || PHOTO_PANELS[name];
+    regions.forEach((bounds, k) => items.push(`<a class="work-photo" href="${src}" data-bounds="${bounds}"${enhance ? " data-enhance" : ""}><img loading="lazy" decoding="async" src="${src}" alt="${esc(p.name)} · ${j + 1}${regions.length > 1 ? "." + (k + 1) : ""}"></a>`));
+  });
+  return items;
+};
+$("workList").innerHTML = PROJECTS.map((p,i) => { const items = workItems(p); return `
   <article class="proj" id="p-${slug(p.name)}">
-    <div class="proj-h"><span class="n">${two(i+1)}</span><h2>${(p.imgs.length >= 4 || p.short === "Songdo K1" || p.name === "Transparency") ? `<a href="${projectUrl(p)}">${esc(p.name)}</a>` : esc(p.name)}</h2></div>
+    <div class="proj-h"><span class="n">${two(i+1)}</span><h2>${(items.length > 2 || p.short === "Songdo K1") ? `<a href="${projectUrl(p)}">${esc(p.name)}</a>` : esc(p.name)}</h2></div>
     <div class="proj-b"><p>${esc(p.desc)}</p>
       <dl>${[["Group",p.group],["Type",p.type],["Area",p.area],["Location",p.loc],["Year",p.year],["Role",p.role]].filter(([,v])=>v&&v!=="—").map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl></div>
-    <div class="shots work-gallery">${p.video && p.video !== "pv5-demo" ? (p.videos || [p.video]).map((v, k) => `<video src="${IMG}${v}.mp4" ${k === 0 ? `poster="${IMG}${p.poster || p.imgs[0]}.jpg" autoplay ` : 'preload="metadata" '}loop muted playsinline controls style="display:block;width:100%;height:auto;margin-bottom:12px;background:#000" aria-label="${esc(p.name)} 영상 ${k + 1}"></video>`).join("") : ""}${p.imgs.flatMap((name, j) => {
-      const src = IMG + name + ".jpg";
-      const regions = PHOTO_PANELS[name] || [PHOTO_BOUNDS[name]];
-      const enhance = ORIGINAL_WIDTH[name] || name.startsWith("ac-") || PHOTO_PANELS[name];
-      return regions.map((bounds, k) => `<a class="work-photo" href="${src}" data-bounds="${bounds}"${enhance ? " data-enhance" : ""}><img loading="lazy" decoding="async" src="${src}" alt="${esc(p.name)} · ${j + 1}${regions.length > 1 ? "." + (k + 1) : ""}"></a>`);
-    }).join("")}</div>
-  </article>`).join("");
-
+    <div class="shots work-gallery">${items.slice(0, MAX_SHOTS).join("")}</div>
+  </article>`; }).join("");
 /* ---------- TOOLS ---------- */
 $("toolList").innerHTML = TOOLS.map((t,i) =>
   `<a class="tool" href="${t.href}"><span class="n">${two(i+1)}</span><strong class="${t.latin?"":"kr"}">${esc(t.name)}</strong><p>${esc(t.d)}</p><span class="ar">→</span></a>`).join("");
