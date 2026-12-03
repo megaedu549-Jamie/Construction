@@ -171,6 +171,7 @@ body.m-scaf .d-only,body.m-shor .b-only,.kind-row,body:not(.m-shor):not(.m-scaf)
       <div class="row b-only"><label>④ 비계 기간</label><input class="fld" id="bS" type="date"><span>~</span><input class="fld" id="bE" type="date"></div>
       <div class="row d-only"><label>⑤ 동바리 기간</label><input class="fld" id="dS" type="date"><span>~</span><input class="fld" id="dE" type="date"></div>
       <div class="row"><label>⑥ 작성자</label><input class="fld" id="author"></div>
+      <div class="row"><label>관리감독자</label><input class="fld" id="sup" placeholder="2쪽 상주관리 이름"></div>
       <div class="row"><label>Remark</label><textarea class="fld" id="remark" rows="3"></textarea></div>
       <div class="hint" id="fileName"></div>
     </section>
@@ -290,7 +291,7 @@ function b64ToU8(b){const s=atob(b);const u=new Uint8Array(s.length);for(let i=0
 
 /* ============================== 상태 ============================== */
 const defState={kindB:true,kindD:false,mode:"H",dong:["A"],floor:"지하1~3층",part:"EV실 3개소",
-  loc:"",locAuto:true,crew:"김민재 팀장",crewN:9,bS:"",bE:"",dS:"",dE:"",author:"조 정 호",remark:"",
+  loc:"",locAuto:true,crew:"김민재 팀장",crewN:9,bS:"",bE:"",dS:"",dE:"",author:"조 정 호",sup:"조 준 호",remark:"",
   pages:{},app:"ppt",fsDef:12,
   fw:{apply:"",start:"",dong:["B"],floor:"지상4층",part:"코어 슬라브 및 계단",loc:"",locAuto:true,
     reason:"거푸집 재령강도 발현\n(상세히 작성)",
@@ -525,6 +526,7 @@ async function buildPptx(){
      s=s.slice(0,tcs[1].index)+nt+s.slice(tcs[1].index+tcs[1][0].length)}
    x=put(x,r,s)}
   set("ppt/slides/slide1.xml",x);
+  {const x2=get("ppt/slides/slide2.xml");set("ppt/slides/slide2.xml",x2.replace("<a:t>조 준 호</a:t>",()=>`<a:t>${esc(S.sup??"")}</a:t>`))}
 
   /* --- 3번째 평면 장 (동바리): 8번 장을 복사해 9번 뒤에 끼움 --- */
   const planSlides=["ppt/slides/slide8.xml","ppt/slides/slide9.xml"];
@@ -612,7 +614,12 @@ async function pagesSvg(){
   const R=POS.remark;(S.remark||"").split("\n").forEach((l,i)=>{s+=tx(R.x+91440,R.y+120000+i*11*PT*1.5,l,11)});
   out.push(s+svgClose());
   // 2~7쪽
-  for(const n of [2,3,4,5,6,7])out.push(svgOpen()+bgImg(n)+GEND+svgClose());
+  for(const n of [2,3,4,5,6,7]){
+    let p=svgOpen()+bgImg(n);
+    if(n===2)p+=`<rect x="${740*5715}" y="${345*5715}" width="${122*5715}" height="${33*5715}" fill="#fff"/>`+GEND+tx(751*5715,361*5715,S.sup||"",11)+svgClose();
+    else p+=GEND+svgClose();
+    out.push(p);
+  }
   // 도면 장
   for(const key of pageKeys()){
     const isSec=key==="sec",a=areaOf(key);let s=svgOpen()+bgImg(isSec?10:8);
@@ -933,7 +940,7 @@ function syncForm(){
   $$(".chip[data-dong]").forEach(b=>b.classList.toggle("on",S.dong.includes(b.dataset.dong)));
   $$(".chip[data-tool]").forEach(b=>b.classList.toggle("on",b.dataset.tool===TOOL));
   cv.classList.toggle("pan",TOOL==="pan");
-  for(const id of ["floor","part","crew","crewN","bS","bE","dS","dE","author","remark"])if(document.activeElement!==$("#"+id))$("#"+id).value=S[id]??"";
+  for(const id of ["floor","part","crew","crewN","bS","bE","dS","dE","author","sup","remark"])if(document.activeElement!==$("#"+id))$("#"+id).value=S[id]??"";
   if(document.activeElement!==$("#loc"))$("#loc").value=locText();
   if(CUR&&document.activeElement!==$("#cap"))$("#cap").value=capText(CUR);
   $("#bS").disabled=$("#bE").disabled=!S.kindB;$("#dS").disabled=$("#dE").disabled=!S.kindD;
@@ -984,7 +991,7 @@ async function autoShor(force){
 $("#elevT").onclick=async()=>{S.elev=!S.elev;save();syncForm();refreshTabs();await autoShor(false);if(!$("#preview").hidden)showPreview()};
 $("#floorSel").addEventListener("change",async e=>{const [f,v]=e.target.value.split("|");S.floor=f;S.fver=+(v||1);save();syncForm();await autoShor(true);if(CUR){const p=pageOf(CUR);if(p.img&&!p.view){const im=await imgOf(p.img);if(im)p.view=fitView(im,CUR)}draw()}});
 $$(".chip[data-tool]").forEach(b=>b.onclick=()=>{TOOL=b.dataset.tool;syncForm()});
-for(const id of ["floor","part","crew","crewN","bS","bE","dS","dE","author","remark"])$("#"+id).addEventListener("input",e=>{S[id]=id==="crewN"?(e.target.value===""?"":+e.target.value):e.target.value;save();syncForm()});
+for(const id of ["floor","part","crew","crewN","bS","bE","dS","dE","author","sup","remark"])$("#"+id).addEventListener("input",e=>{S[id]=id==="crewN"?(e.target.value===""?"":+e.target.value):e.target.value;save();syncForm()});
 $("#loc").addEventListener("input",e=>{S.loc=e.target.value;S.locAuto=false;save();syncForm()});
 $("#cap").addEventListener("input",e=>{const p=pageOf(CUR);p.cap=e.target.value;p.capAuto=false;save()});
 $$(".auto").forEach(b=>b.onclick=()=>{const a=b.dataset.auto;if(a==="loc")S.locAuto=true;else if(a==="fwloc")S.fw.locAuto=true;else if(a==="fwname")S.fw.fnameAuto=true;else pageOf(CUR).capAuto=true;save();syncForm()});
