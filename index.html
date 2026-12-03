@@ -392,6 +392,7 @@ const PROJECTS = [
    imgs:["pv5-photo-6","pv5-photo-7","pv5-photo-1","pv5-photo-5","pv5-photo-4","pv5-photo-3","pv5-photo-2","ai-pv5-cover","ai-pv5-4","ai-pv5-3","ai-pv5-5","ai-pv5-6","ai-pv5-7"]},
   {group:"Academic", name:"Transparency", type:"Art museum", area:"—", loc:"—", role:"Special prize",
    desc:"겹쳐진 반투명 볼륨으로 안과 밖이 서로 비치는 미술관. 공모전 특별상 수상작.",
+   video:"transparency",
    imgs:["ac-05","ac-04","ac-07"]},
   {group:"Academic", name:"The Continuous Moment", type:"Urban design", area:"—", loc:"—", role:"Graduation project",
    desc:"장면과 순간이 끊기지 않고 이어지도록 계획한 도시 설계 졸업 작품.",
@@ -549,7 +550,7 @@ $("workList").innerHTML = PROJECTS.map((p,i) => `
     <div class="proj-h"><span class="n">${two(i+1)}</span><h2>${(p.imgs.length >= 4 || p.short === "Songdo K1") ? `<a href="${projectUrl(p)}">${esc(p.name)}</a>` : esc(p.name)}</h2></div>
     <div class="proj-b"><p>${esc(p.desc)}</p>
       <dl>${[["Group",p.group],["Type",p.type],["Area",p.area],["Location",p.loc],["Year",p.year],["Role",p.role]].filter(([,v])=>v&&v!=="—").map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl></div>
-    <div class="shots work-gallery">${p.imgs.flatMap((name, j) => {
+    <div class="shots work-gallery">${p.video && p.video !== "pv5-demo" ? `<video src="${IMG}${p.video}.mp4" poster="${IMG}${p.imgs[0]}.jpg" autoplay loop muted playsinline controls preload="metadata" style="display:block;width:100%;height:auto;margin-bottom:12px;background:#000" aria-label="${esc(p.name)} 영상"></video>` : ""}${p.imgs.flatMap((name, j) => {
       const src = IMG + name + ".jpg";
       const regions = PHOTO_PANELS[name] || [PHOTO_BOUNDS[name]];
       const enhance = ORIGINAL_WIDTH[name] || name.startsWith("ac-") || PHOTO_PANELS[name];
