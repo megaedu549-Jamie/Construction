@@ -488,8 +488,6 @@ function render(){
     const d = ((i - cur + N + Math.floor(N / 2)) % N) - Math.floor(N / 2);
     c.className = "card" + (d===0 ? " d0" : "");
     c.style.transform = pose(d);
-    const width = ORIGINAL_WIDTH[PROJECTS[i].imgs[0]];
-    if (width) c.style.maxWidth = width + "px";
     const a = Math.abs(d);
     /* 앞뒤 4장까지 쌓여 보이다가 점점 옅어지며 사라진다 */
     c.style.opacity = a > 4 ? 0 : [1, 1, .92, .62, .3][a];
