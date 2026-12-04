@@ -84,7 +84,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #home .num.blur{filter:blur(14px);opacity:.25}
 #home .tot{font-weight:700;margin-top:8px}
 /* 보고 있는 작업의 소분류: 번호와 같은 폰트·굵기·자간, 붉은색. 번호보다 작게 왼쪽 위 빈 자리에 둔다 */
-#home .cat{position:absolute;z-index:119;left:24px;bottom:calc(100% - 34.5vh);font:700 clamp(56px,min(5.2vw,9.5vh),110px)/.88 var(--ui);letter-spacing:-.07em;color:var(--red);pointer-events:none;transition:filter .45s,opacity .45s}
+#home .cat{position:absolute;z-index:119;left:24px;top:10vh;bottom:auto;font:700 clamp(56px,min(5.2vw,9.5vh),110px)/.88 var(--ui);letter-spacing:-.07em;color:var(--red);pointer-events:none;transition:filter .45s,opacity .45s}
 #home .cat.blur{filter:blur(14px);opacity:.25}
 .stage{position:absolute;left:calc(22vw + 30px);right:31vw;top:0;bottom:0;perspective:1400px}
 .card{position:absolute;left:50%;top:50%;width:min(36vw,560px);aspect-ratio:4/3;margin:0;background:#d9d9d9;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 18px 40px -22px rgba(0,0,0,.4);
@@ -487,7 +487,18 @@ function pose(d){
   const U = mobile() ? "svh" : "vh", k = mobile() ? .6 : 1;
   return `translate(calc(-50% + ${sx*t.x[a]}vw),calc(-50% + ${sy*t.y[a]}${U})) rotateX(${rx*k}deg) rotateY(${ry*k}deg) rotateZ(${rz*k}deg) scale(${t.s[a]})`;
 }
+/* 소분류는 왼쪽 메뉴(WORK~CONTACT) 글자 바로 오른쪽 옆, 위쪽 빈 자리에 둔다. 모바일은 CSS가 정한 위치를 쓴다 */
+function placeCat(){
+  const cat = $("cat");
+  if (mobile()){ cat.style.left = ""; return; }
+  const links = [...document.querySelectorAll("nav a")];
+  if (!links.length) return;
+  const right = Math.max(...links.map(a => a.getBoundingClientRect().right));
+  cat.style.left = Math.round(right - $("home").getBoundingClientRect().left + innerWidth * 0.05) + "px";
+}
+document.fonts?.ready.then(placeCat);
 function render(){
+  placeCat();
   cards.forEach((c,i) => {
     /* 처음 앞에는 마지막 작업이 오도록 순환: 1번 앞은 20·19·18번 */
     const d = ((i - cur + N + Math.floor(N / 2)) % N) - Math.floor(N / 2);
