@@ -83,6 +83,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #home .num{font:700 clamp(110px,15vw,230px)/.8 var(--ui);letter-spacing:-.07em;transition:filter .45s,opacity .45s}
 #home .num.blur{filter:blur(14px);opacity:.25}
 #home .tot{font-weight:700;margin-top:8px}
+/* 보고 있는 작업의 소분류: 번호와 같은 폰트·굵기·자간, 붉은색. 번호보다 작게 왼쪽 위 빈 자리에 둔다 */
+#home .cat{position:absolute;z-index:119;left:24px;bottom:calc(100% - 34.5vh);font:700 clamp(56px,min(5.2vw,9.5vh),110px)/.88 var(--ui);letter-spacing:-.07em;color:var(--red);pointer-events:none;transition:filter .45s,opacity .45s}
+#home .cat.blur{filter:blur(14px);opacity:.25}
 .stage{position:absolute;left:calc(22vw + 30px);right:31vw;top:0;bottom:0;perspective:1400px}
 .card{position:absolute;left:50%;top:50%;width:min(36vw,560px);aspect-ratio:4/3;margin:0;background:#d9d9d9;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 18px 40px -22px rgba(0,0,0,.4);
   transition:transform 1.05s var(--ease),opacity .8s,filter .8s;will-change:transform;cursor:pointer;overflow:hidden}
@@ -190,6 +193,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   #home .meta,.hint,.full{display:none}
   #home .counter{left:16px;bottom:auto;top:8px}
   #home .num{font-size:64px}
+  #home .cat{left:auto;right:16px;top:14px;bottom:auto;text-align:right;font-size:21px;line-height:.95;letter-spacing:-.05em}
   .page{padding:24px 16px 60px}
   .proj-h,.proj-b{grid-template-columns:1fr}
   .proj-b p,.proj-b dl{grid-column:1}
@@ -284,6 +288,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   <dl class="meta" id="meta"></dl>
   <div class="stage" id="stage"></div>
   <div class="list"><div class="track" id="track"></div></div>
+  <div class="cat" id="cat" aria-hidden="true"></div>
   <div class="counter"><span class="lab">Selected work</span><span class="num" id="num">01</span><span class="tot" id="tot">/13</span></div>
   <div class="work-controls" aria-label="대표 작업 탐색">
     <button id="prevWork" type="button">← 이전</button>
@@ -509,6 +514,14 @@ function render(){
   m.classList.remove("swap"); void m.offsetWidth; m.classList.add("swap");
   const num = $("num"); num.classList.add("blur");
   setTimeout(() => { num.textContent = two(cur+1); num.classList.remove("blur"); }, 260);
+  /* 소분류는 분야가 바뀔 때만 블러로 전환한다. "Plant · Architecture"는 두 줄로 나눈다 */
+  const cat = $("cat"), want = p.group;
+  if (cat.dataset.g !== want){
+    const first = !cat.dataset.g;
+    cat.dataset.g = want;
+    const set = () => { cat.innerHTML = want.split(" · ").map(esc).join("<br>"); cat.classList.remove("blur"); };
+    if (first) set(); else { cat.classList.add("blur"); setTimeout(set, 260); }
+  }
 }
 function go(i){
   i = (i % N + N) % N; if (i===cur) return; cur = i; render();
