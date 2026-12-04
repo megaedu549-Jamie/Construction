@@ -231,6 +231,7 @@ body.m-scaf .d-only,body.m-shor .b-only,.kind-row,body:not(.m-shor):not(.m-scaf)
         <button class="chip" data-tool="rect">둥근 사각 표시</button>
         <button class="chip" data-tool="cloud">클라우드 표시</button>
         <button class="chip" data-tool="text">글자</button>
+        <button class="chip" id="mergeT" title="겹쳐 그린 둥근 사각을 하나로 합쳐서, 겹친 부분의 선을 지웁니다">겹침 합치기</button>
         <label class="hint" style="display:inline-flex;gap:4px;align-items:center">글자 크기<input class="fld" id="fs" type="number" min="4" max="72" step="1" style="flex:0 0 58px;padding:5px 6px"></label>
         <span class="sep"></span>
         <button class="btn sm" id="bFit">도면 맞추기</button>
@@ -448,6 +449,63 @@ function cloudSegs(w,h){
     segs.push([a,[a[0]+dx*0.05+nx*bulge,a[1]+dy*0.05+ny*bulge],[a[0]+dx*0.95+nx*bulge,a[1]+dy*0.95+ny*bulge],b]);}
   return segs;
 }
+/* 겹침 합치기: 겹쳐 그린 둥근 사각들을 하나의 바깥선으로 합침 (안쪽에서 겹친 선은 지워짐) */
+function rrSdf(r,px,py){const hw=r.w/2,hh=r.h/2,rad=Math.min(r.w,r.h)*0.1667;const qx=Math.abs(px-r.x-hw)-(hw-rad),qy=Math.abs(py-r.y-hh)-(hh-rad);return Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0)-rad}
+function rdp(P,eps){
+  if(P.length<3)return P;let dm=0,k=0;const a=P[0],b=P[P.length-1],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);
+  for(let i=1;i<P.length-1;i++){const d=L>1e-12?Math.abs(dy*(P[i][0]-a[0])-dx*(P[i][1]-a[1]))/L:Math.hypot(P[i][0]-a[0],P[i][1]-a[1]);if(d>dm){dm=d;k=i}}
+  if(dm>eps){const l=rdp(P.slice(0,k+1),eps),r=rdp(P.slice(k),eps);return l.slice(0,-1).concat(r)}
+  return [a,b];
+}
+function unionLoops(rs){
+  let x0=1e18,y0=1e18,x1=-1e18,y1=-1e18;
+  for(const r of rs){x0=Math.min(x0,r.x);y0=Math.min(y0,r.y);x1=Math.max(x1,r.x+r.w);y1=Math.max(y1,r.y+r.h)}
+  const cell=Math.max(x1-x0,y1-y0)/320,pad=3*cell;x0-=pad;y0-=pad;
+  const nx=Math.ceil((x1+pad-x0)/cell)+1,ny=Math.ceil((y1+pad-y0)/cell)+1,V=new Float64Array(nx*ny);
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){let m=1e18;const px=x0+i*cell,py=y0+j*cell;for(const r of rs){const v=rrSdf(r,px,py);if(v<m)m=v}V[j*nx+i]=m}
+  const pts=new Map(),adj=new Map();
+  const addp=(id,ax,ay,bx,by,va,vb)=>{if(!pts.has(id)){const t=va/(va-vb);pts.set(id,[ax+(bx-ax)*t,ay+(by-ay)*t])}return id};
+  const link=(a,b)=>{if(!adj.has(a))adj.set(a,[]);if(!adj.has(b))adj.set(b,[]);adj.get(a).push(b);adj.get(b).push(a)};
+  for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){
+    const a=V[j*nx+i],b=V[j*nx+i+1],c=V[(j+1)*nx+i+1],d=V[(j+1)*nx+i],X=x0+i*cell,Y=y0+j*cell,cs=[];
+    if((a<0)!==(b<0))cs.push(addp((j*nx+i)*2,X,Y,X+cell,Y,a,b));
+    if((b<0)!==(c<0))cs.push(addp((j*nx+i+1)*2+1,X+cell,Y,X+cell,Y+cell,b,c));
+    if((c<0)!==(d<0))cs.push(addp(((j+1)*nx+i)*2,X+cell,Y+cell,X,Y+cell,c,d));
+    if((d<0)!==(a<0))cs.push(addp((j*nx+i)*2+1,X,Y+cell,X,Y,d,a));
+    if(cs.length===2)link(cs[0],cs[1]);else if(cs.length===4){link(cs[0],cs[1]);link(cs[2],cs[3])}
+  }
+  const seen=new Set(),loops=[];
+  for(const id0 of adj.keys()){
+    if(seen.has(id0))continue;const ids=[id0];seen.add(id0);let cur=id0;
+    for(;;){const nb=adj.get(cur).find(n=>!seen.has(n));if(nb===undefined)break;seen.add(nb);ids.push(nb);cur=nb}
+    if(ids.length<3)continue;
+    const P=ids.map(k=>pts.get(k));P.push(P[0]);
+    const Q=rdp(P,cell*0.06);Q.pop();if(Q.length>=3)loops.push(Q);
+  }
+  return loops;
+}
+function mergeInfo(p,conv){
+  const out={groups:[],used:new Set()};if(!p.merge)return out;
+  const ix=[];p.marks.forEach((m,i)=>{if(m.t==="rect"&&m.w>0&&m.h>0)ix.push(i)});
+  const R=ix.map(i=>conv(p.marks[i])),par=ix.map((_,k)=>k),f=k=>par[k]===k?k:(par[k]=f(par[k]));
+  for(let a=0;a<R.length;a++)for(let b=a+1;b<R.length;b++){const A=R[a],B=R[b];
+    if(A.x<B.x+B.w&&B.x<A.x+A.w&&A.y<B.y+B.h&&B.y<A.y+A.h)par[f(a)]=f(b)}
+  const grp=new Map();ix.forEach((i,k)=>{const r=f(k);if(!grp.has(r))grp.set(r,[]);grp.get(r).push(k)});
+  for(const ks of grp.values()){if(ks.length<2)continue;out.groups.push({loops:unionLoops(ks.map(k=>R[k]))});ks.forEach(k=>out.used.add(ix[k]))}
+  return out;
+}
+function loopsD(loops,dec){return loops.map(L=>"M"+L.map(q=>q[0].toFixed(dec)+" "+q[1].toFixed(dec)).join("L")+"Z").join("")}
+function mergedXml(loops){
+  let x0=1e18,y0=1e18,x1=-1e18,y1=-1e18;for(const L of loops)for(const q of L){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}
+  x0=Math.round(x0);y0=Math.round(y0);const w=Math.max(1,Math.round(x1)-x0),h=Math.max(1,Math.round(y1)-y0);
+  let p="";for(const L of loops){p+=`<a:moveTo><a:pt x="${Math.round(L[0][0])-x0}" y="${Math.round(L[0][1])-y0}"/></a:moveTo>`;for(let k=1;k<L.length;k++)p+=`<a:lnTo><a:pt x="${Math.round(L[k][0])-x0}" y="${Math.round(L[k][1])-y0}"/></a:lnTo>`;p+="<a:close/>"}
+  const geom=`<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="r" b="b"/><a:pathLst><a:path w="${w}" h="${h}">${p}</a:path></a:pathLst></a:custGeom>`;
+  return `<p:sp><p:nvSpPr><p:cNvPr id="${NEXTID++}" name="표시"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${x0}" y="${y0}"/><a:ext cx="${w}" cy="${h}"/></a:xfrm>${geom}<a:solidFill><a:srgbClr val="FFFF00"><a:alpha val="15000"/></a:srgbClr></a:solidFill><a:ln w="22225"><a:solidFill><a:srgbClr val="FF0000"/></a:solidFill></a:ln></p:spPr><p:txBody><a:bodyPr rtlCol="0" anchor="ctr"/><a:lstStyle/><a:p><a:endParaRPr lang="ko-KR"/></a:p></p:txBody></p:sp>`;
+}
+function marksXmlList(p,area){
+  const mg=mergeInfo(p,m=>({x:area.x+m.x*area.w,y:area.y+m.y*area.h,w:m.w*area.w,h:m.h*area.h}));
+  return mg.groups.map(g=>mergedXml(g.loops)).concat(p.marks.map((m,i)=>mg.used.has(i)?null:markXml(m,area)).filter(Boolean));
+}
 function markXml(m,area){
   const x=Math.round(area.x+m.x*area.w),y=Math.round(area.y+m.y*area.h),w=Math.max(1,Math.round(m.w*area.w)),h=Math.max(1,Math.round(m.h*area.h));
   let geom;
@@ -589,7 +647,7 @@ async function buildPptx(){
     }
     // 표시
     x=removeMarks(x);
-    for(const m of pageOf(j.key).marks)x=addToTree(x,markXml(m,area));
+    for(const s of marksXmlList(pageOf(j.key),area))x=addToTree(x,s);
     // 제목
     const capR=isSec?shapeById(x,"6"):(()=>{const i=x.indexOf("개소");return i>=0?enclosing(x,i,["sp"]):null})();
     if(isSec){ // 마지막 장(단면): 제목 글자와 그 앞 회색 네모는 없앰
@@ -611,8 +669,11 @@ function bgImg(n){return `<image href="data:image/jpeg;base64,${BG[n]}" x="0" y=
 function tx(x,y,s,sz,opt={}){return `<text x="${x/PT}" y="${y/PT}" font-size="${sz}" ${opt.b?'font-weight="700"':""} ${opt.anchor?`text-anchor="${opt.anchor}"`:""} dominant-baseline="central" fill="${opt.fill||"#000"}" style="white-space:pre">${esc(s)}</text>`}
 function cloudPathD(x,y,w,h){const s=cloudSegs(w,h);let d=`M${x+s[0][0][0]} ${y+s[0][0][1]}`;for(const g of s)d+=` C${x+g[1][0]} ${y+g[1][1]} ${x+g[2][0]} ${y+g[2][1]} ${x+g[3][0]} ${y+g[3][1]}`;return d+"Z"}
 function marksSvg(key){/* pt 단위 */
-  const a=areaOf(key);return pageOf(key).marks.map(m=>{
-    const x=(a.x+m.x*a.w)/PT,y=(a.y+m.y*a.h)/PT,w=m.w*a.w/PT,h=m.h*a.h/PT,st=`fill="rgba(255,255,0,.15)" stroke="#f00" stroke-width="1.75"`;
+  const a=areaOf(key),p=pageOf(key),st=`fill="rgba(255,255,0,.15)" stroke="#f00" stroke-width="1.75"`;
+  const mg=mergeInfo(p,m=>({x:(a.x+m.x*a.w)/PT,y:(a.y+m.y*a.h)/PT,w:m.w*a.w/PT,h:m.h*a.h/PT}));
+  return mg.groups.map(g=>`<path d="${loopsD(g.loops,2)}" fill-rule="evenodd" ${st}/>`).join("")+p.marks.map((m,i)=>{
+    if(mg.used.has(i))return "";
+    const x=(a.x+m.x*a.w)/PT,y=(a.y+m.y*a.h)/PT,w=m.w*a.w/PT,h=m.h*a.h/PT;
     if(m.t==="text")return `<text x="${x+w/2}" y="${y+h/2}" font-size="${m.fs||12}" font-weight="700" fill="#f00" text-anchor="middle" dominant-baseline="central" style="white-space:pre">${esc(m.s)}</text>`;
     if(m.t==="cloud")return `<path d="${cloudPathD(x,y,w,h)}" ${st}/>`;
     const rr=Math.min(w,h)*0.1667;return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rr}" ${st}/>`}).join("");
@@ -700,7 +761,7 @@ async function buildXlsx(){
       files.set("xl/media/"+nm,new Uint8Array(await blob.arrayBuffer()));order.push("xl/media/"+nm);
       rels+=`<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/${nm}"/>`;
       kids+=`<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${NEXTID++}" name="${photo?"현장 사진":"위치 도면"}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="${area.x}" y="${area.y}"/><a:ext cx="${area.w}" cy="${area.h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic>`;}
-    for(const m of p.marks)kids+=xdr(markXml(m,area));
+    for(const s of marksXmlList(p,area))kids+=xdr(s);
     if(!kids)continue;
     anchors+=`<xdr:twoCellAnchor><xdr:from><xdr:col>${B.c1}</xdr:col><xdr:colOff>28575</xdr:colOff><xdr:row>5</xdr:row><xdr:rowOff>28575</xdr:rowOff></xdr:from><xdr:to><xdr:col>${B.c2}</xdr:col><xdr:colOff>647700</xdr:colOff><xdr:row>8</xdr:row><xdr:rowOff>352425</xdr:rowOff></xdr:to>`+
       `<xdr:grpSp><xdr:nvGrpSpPr><xdr:cNvPr id="${NEXTID++}" name="${key==="fwPhoto"?"사진 묶음":"도면 묶음"}"/><xdr:cNvGrpSpPr/></xdr:nvGrpSpPr><xdr:grpSpPr><a:xfrm><a:off x="${area.x}" y="${area.y}"/><a:ext cx="${area.w}" cy="${area.h}"/><a:chOff x="${area.x}" y="${area.y}"/><a:chExt cx="${area.w}" cy="${area.h}"/></a:xfrm></xdr:grpSpPr>${kids}</xdr:grpSp><xdr:clientData/></xdr:twoCellAnchor>`;
@@ -904,10 +965,12 @@ function draw(){
   if(img&&p.view){g.imageSmoothingQuality="high";g.drawImage(img,p.view.ox*W,p.view.oy*W,p.view.k*W,p.view.k*W*img.height/img.width)}
   else{g.fillStyle="rgba(5,5,5,.42)";g.font=`500 ${14*(window.devicePixelRatio||1)}px Pretendard,'맑은 고딕',sans-serif`;g.textAlign="center";g.textBaseline="alphabetic";g.fillText(CUR==="fwPhoto"?"위에서 사진을 고르세요 (도면 목록에서 '현장 사진'으로 추가)":PACK&&SHOR_T[CUR]&&S.floor?`${[curBld(),SHOR_T[CUR]==="입면도"?"":S.floor].filter(Boolean).join(" ")} ${SHOR_T[CUR]}가 없습니다 — 필요하면 위에서 직접 고르세요`:"위에서 도면을 고르세요 (도면 목록에서 PDF·그림 추가)",W/2,H/2)}
   const A=areaOf(CUR);
+  const mg=mergeInfo(p,m=>({x:m.x*W,y:m.y*H,w:m.w*W,h:m.h*H}));
+  for(const gr of mg.groups){g.lineWidth=2*(window.devicePixelRatio||1);g.strokeStyle="#f00";g.fillStyle="rgba(255,255,0,.15)";g.beginPath();for(const L of gr.loops){g.moveTo(L[0][0],L[0][1]);for(let k=1;k<L.length;k++)g.lineTo(L[k][0],L[k][1]);g.closePath()}g.fill("evenodd");g.stroke()}
   p.marks.forEach((m,i)=>{
     const x=m.x*W,y=m.y*H,w=m.w*W,h=m.h*H;g.lineWidth=2*(window.devicePixelRatio||1);g.strokeStyle="#f00";g.fillStyle="rgba(255,255,0,.15)";
     if(m.t==="text"){g.font=`bold ${(m.fs||12)*PT/A.w*W}px ${FONT}`;g.textAlign="center";g.textBaseline="middle";g.fillStyle="#f00";g.fillText(m.s||"",x+w/2,y+h/2)}
-    else{
+    else if(!mg.used.has(i)){
     g.beginPath();
     if(m.t==="cloud"){const s=cloudSegs(w,h);g.moveTo(x+s[0][0][0],y+s[0][0][1]);for(const q of s)g.bezierCurveTo(x+q[1][0],y+q[1][1],x+q[2][0],y+q[2][1],x+q[3][0],y+q[3][1]);g.closePath()}
     else g.roundRect(x,y,w,h,Math.min(w,h)*0.1667);
@@ -965,6 +1028,7 @@ function syncForm(){
   $$(".chip[data-k]").forEach(b=>{const k=b.dataset.k;b.classList.toggle("on",k==="kindB"?S.kindB:k==="kindD"?S.kindD:k==="modeS"?S.mode==="S":S.mode==="H")});
   $$(".chip[data-dong]").forEach(b=>b.classList.toggle("on",S.dong.includes(b.dataset.dong)));
   $$(".chip[data-tool]").forEach(b=>b.classList.toggle("on",b.dataset.tool===TOOL));
+  $("#mergeT").classList.toggle("on",!!(CUR&&S.pages[CUR]&&S.pages[CUR].merge));
   cv.classList.toggle("pan",TOOL==="pan");
   for(const id of ["floor","part","crew","crewN","bS","bE","dS","dE","author","remark"])if(document.activeElement!==$("#"+id))$("#"+id).value=S[id]??"";
   if(document.activeElement!==$("#loc"))$("#loc").value=locText();
@@ -1017,6 +1081,7 @@ async function autoShor(force){
 $("#elevT").onclick=async()=>{S.elev=!S.elev;save();syncForm();refreshTabs();await autoShor(false);if(!$("#preview").hidden)showPreview()};
 $("#floorSel").addEventListener("change",async e=>{const [f,v]=e.target.value.split("|");S.floor=f;S.fver=+(v||1);save();syncForm();await autoShor(true);if(CUR){const p=pageOf(CUR);if(p.img&&!p.view){const im=await imgOf(p.img);if(im)p.view=fitView(im,CUR)}draw()}});
 $$(".chip[data-tool]").forEach(b=>b.onclick=()=>{TOOL=b.dataset.tool;syncForm()});
+$("#mergeT").onclick=()=>{if(!CUR)return;const p=pageOf(CUR);p.merge=!p.merge;save();syncForm();draw()};
 for(const id of ["floor","part","crew","crewN","bS","bE","dS","dE","author","remark"])$("#"+id).addEventListener("input",e=>{S[id]=id==="crewN"?(e.target.value===""?"":+e.target.value):e.target.value;save();syncForm()});
 $("#loc").addEventListener("input",e=>{S.loc=e.target.value;S.locAuto=false;save();syncForm()});
 $("#cap").addEventListener("input",e=>{const p=pageOf(CUR);p.cap=e.target.value;p.capAuto=false;save()});
