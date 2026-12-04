@@ -354,10 +354,6 @@ const PROJECTS = [
    desc:"등받이를 접어도 평평하지 않은 차박 시트를, 상가 셔터처럼 감겼다 펼쳐지는 구조로 바꿨습니다. 좌석·릴렉스·베드 세 가지 모드로, 베드 모드에서는 다리 공간까지 약 230cm 평면이 됩니다(3D 모델 기준).",
    video:"pv5-demo",
    imgs:["pv5-photo-6","pv5-photo-7","pv5-photo-1","pv5-photo-5","pv5-photo-4","pv5-photo-3","pv5-photo-2","ai-pv5-cover","ai-pv5-4","ai-pv5-3","ai-pv5-5","ai-pv5-6","ai-pv5-7"]},
-  {group:"Academic", name:"Casa de Todos", type:"Shelter", area:"—", loc:"—", role:"International competition",
-   desc:"거리 모퉁이에 우산 같은 지붕을 펼친 모두의 쉼터. 국제 공모전 출품작.",
-   video:"casa-de-todos", poster:"casa-de-todos-poster", videos:["casa-de-todos"],
-   imgs:["ac-20"]},
   {group:"Academic", name:"Transparency", type:"Art museum", area:"—", loc:"—", role:"Special prize",
    desc:"겹쳐진 반투명 볼륨으로 안과 밖이 서로 비치는 미술관. 공모전 특별상 수상작.",
    video:"transparency-2", poster:"transparency-2-poster", videos:["transparency-2","transparency"],
@@ -370,6 +366,10 @@ const PROJECTS = [
    desc:"하이퐁 생산단지의 직원식당. 기둥 사이 넓은 홀을 색 좌석과 격자 조명으로 나눠 많은 인원이 편하게 식사하도록 했습니다.",
    video:"h3-canteen", poster:"h3-canteen-poster", videos:["h3-canteen"],
    imgs:["h3c-1","h3c-2"]},
+  {group:"Academic", name:"Casa de Todos", type:"Shelter", area:"—", loc:"—", role:"International competition",
+   desc:"거리 모퉁이에 우산 같은 지붕을 펼친 모두의 쉼터. 국제 공모전 출품작.",
+   video:"casa-de-todos", poster:"casa-de-todos-poster", videos:["casa-de-todos"],
+   imgs:["ac-20"]},
   {group:"Plant · Architecture", name:"LG Electronics Integrated Laboratory", short:"LG Integrated Lab", type:"Plant", area:"—", loc:"Changwon", role:"Planning, Elevation, Approval",
    desc:"창원의 LG전자 통합 연구동. 배치 계획부터 입면, 인허가까지 맡았습니다.",
    imgs:["lg-1"]},
@@ -542,9 +542,14 @@ addEventListener("resize", () => render());
 
 /* ---------- WORK ---------- */
 let idx = "", last = "";
-const FEATURED = 4;   /* 맨 앞 영상 작업 4개는 목록에서 Featured로 묶는다 */
-PROJECTS.forEach((p,i) => {
-  const grp = i < FEATURED ? "Featured" : p.group;
+/* 홈 화면은 영상 작업을 앞에 두고, Work 페이지는 분야별(Plant → AI → Interior → Academic) 순서를 쓴다 */
+const WORK_ORDER = ["H3 Canteen","LG Electronics Integrated Laboratory","H3 Project","Lotte Wellfood Cheonan Plant","Lotte Biologics Songdo K1","Lotte Wellfood Pyeongtaek Plant","Mail Summary System","Revit Dynamo Toggles","Field Markup Tool","PV5 Shutter-box Seat","Mars Roasters","Skunk Works","Hanbok Nara","Transparency","The Continuous Moment","Experiencing Platform","Connecting School","Casa de Todos","Competition Works","Extra Work"];
+const WORK = [...PROJECTS].sort((a, b) => {
+  const ia = WORK_ORDER.indexOf(a.name), ib = WORK_ORDER.indexOf(b.name);
+  return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+});
+WORK.forEach((p,i) => {
+  const grp = p.group;
   if (grp !== last){ idx += (last ? `</div>` : "") + `<p class="grp">${esc(grp)}</p><div class="idx">`; last = grp; }
   idx += `<a href="#work/${slug(p.name)}"><span class="im">${thumb(p, "", true)}</span><span class="t">${esc(p.short||p.name)}<span>${two(i+1)}</span></span></a>`;
 });
@@ -562,7 +567,7 @@ const workItems = p => {
   });
   return items;
 };
-$("workList").innerHTML = PROJECTS.map((p,i) => { const items = workItems(p); return `
+$("workList").innerHTML = WORK.map((p,i) => { const items = workItems(p); return `
   <article class="proj" id="p-${slug(p.name)}">
     <div class="proj-h"><span class="n">${two(i+1)}</span><h2>${(items.length > 2 || p.short === "Songdo K1") ? `<a href="${projectUrl(p)}">${esc(p.name)}</a>` : esc(p.name)}</h2></div>
     <div class="proj-b"><p>${esc(p.desc)}</p>
