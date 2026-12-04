@@ -232,6 +232,7 @@ body.m-scaf .d-only,body.m-shor .b-only,.kind-row,body:not(.m-shor):not(.m-scaf)
         <button class="chip" data-tool="cloud">클라우드 표시</button>
         <button class="chip" data-tool="text">글자</button>
         <button class="chip" id="mergeT" title="겹쳐 그린 둥근 사각을 하나로 합쳐서, 겹친 부분의 선을 지웁니다">겹침 합치기</button>
+        <button class="chip" id="xorT" title="겹쳐 그린 둥근 사각에서 겹친 부분을 빼고(비우고) 나머지만 표시합니다">겹침 제외</button>
         <label class="hint" style="display:inline-flex;gap:4px;align-items:center">글자 크기<input class="fld" id="fs" type="number" min="4" max="72" step="1" style="flex:0 0 58px;padding:5px 6px"></label>
         <span class="sep"></span>
         <button class="btn sm" id="bFit">도면 맞추기</button>
@@ -457,12 +458,12 @@ function rdp(P,eps){
   if(dm>eps){const l=rdp(P.slice(0,k+1),eps),r=rdp(P.slice(k),eps);return l.slice(0,-1).concat(r)}
   return [a,b];
 }
-function unionLoops(rs){
+function unionLoops(rs,mode){
   let x0=1e18,y0=1e18,x1=-1e18,y1=-1e18;
   for(const r of rs){x0=Math.min(x0,r.x);y0=Math.min(y0,r.y);x1=Math.max(x1,r.x+r.w);y1=Math.max(y1,r.y+r.h)}
   const cell=Math.max(x1-x0,y1-y0)/320,pad=3*cell;x0-=pad;y0-=pad;
   const nx=Math.ceil((x1+pad-x0)/cell)+1,ny=Math.ceil((y1+pad-y0)/cell)+1,V=new Float64Array(nx*ny);
-  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){let m=1e18;const px=x0+i*cell,py=y0+j*cell;for(const r of rs){const v=rrSdf(r,px,py);if(v<m)m=v}V[j*nx+i]=m}
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const px=x0+i*cell,py=y0+j*cell;let s0=1e18,s1=1e18;for(const r of rs){const v=rrSdf(r,px,py);if(v<s0){s1=s0;s0=v}else if(v<s1)s1=v}V[j*nx+i]=mode==="xor"?Math.max(s0,-s1):s0}
   const pts=new Map(),adj=new Map();
   const addp=(id,ax,ay,bx,by,va,vb)=>{if(!pts.has(id)){const t=va/(va-vb);pts.set(id,[ax+(bx-ax)*t,ay+(by-ay)*t])}return id};
   const link=(a,b)=>{if(!adj.has(a))adj.set(a,[]);if(!adj.has(b))adj.set(b,[]);adj.get(a).push(b);adj.get(b).push(a)};
@@ -485,13 +486,13 @@ function unionLoops(rs){
   return loops;
 }
 function mergeInfo(p,conv){
-  const out={groups:[],used:new Set()};if(!p.merge)return out;
+  const out={groups:[],used:new Set()};if(!p.merge)return out;const mode=p.merge==="xor"?"xor":"union";
   const ix=[];p.marks.forEach((m,i)=>{if(m.t==="rect"&&m.w>0&&m.h>0)ix.push(i)});
   const R=ix.map(i=>conv(p.marks[i])),par=ix.map((_,k)=>k),f=k=>par[k]===k?k:(par[k]=f(par[k]));
   for(let a=0;a<R.length;a++)for(let b=a+1;b<R.length;b++){const A=R[a],B=R[b];
     if(A.x<B.x+B.w&&B.x<A.x+A.w&&A.y<B.y+B.h&&B.y<A.y+A.h)par[f(a)]=f(b)}
   const grp=new Map();ix.forEach((i,k)=>{const r=f(k);if(!grp.has(r))grp.set(r,[]);grp.get(r).push(k)});
-  for(const ks of grp.values()){if(ks.length<2)continue;out.groups.push({loops:unionLoops(ks.map(k=>R[k]))});ks.forEach(k=>out.used.add(ix[k]))}
+  for(const ks of grp.values()){if(ks.length<2)continue;out.groups.push({loops:unionLoops(ks.map(k=>R[k]),mode)});ks.forEach(k=>out.used.add(ix[k]))}
   return out;
 }
 function loopsD(loops,dec){return loops.map(L=>"M"+L.map(q=>q[0].toFixed(dec)+" "+q[1].toFixed(dec)).join("L")+"Z").join("")}
@@ -1028,7 +1029,7 @@ function syncForm(){
   $$(".chip[data-k]").forEach(b=>{const k=b.dataset.k;b.classList.toggle("on",k==="kindB"?S.kindB:k==="kindD"?S.kindD:k==="modeS"?S.mode==="S":S.mode==="H")});
   $$(".chip[data-dong]").forEach(b=>b.classList.toggle("on",S.dong.includes(b.dataset.dong)));
   $$(".chip[data-tool]").forEach(b=>b.classList.toggle("on",b.dataset.tool===TOOL));
-  $("#mergeT").classList.toggle("on",!!(CUR&&S.pages[CUR]&&S.pages[CUR].merge));
+  const mv=CUR&&S.pages[CUR]?S.pages[CUR].merge:null;$("#mergeT").classList.toggle("on",mv===true||mv==="union");$("#xorT").classList.toggle("on",mv==="xor");
   cv.classList.toggle("pan",TOOL==="pan");
   for(const id of ["floor","part","crew","crewN","bS","bE","dS","dE","author","remark"])if(document.activeElement!==$("#"+id))$("#"+id).value=S[id]??"";
   if(document.activeElement!==$("#loc"))$("#loc").value=locText();
@@ -1081,7 +1082,8 @@ async function autoShor(force){
 $("#elevT").onclick=async()=>{S.elev=!S.elev;save();syncForm();refreshTabs();await autoShor(false);if(!$("#preview").hidden)showPreview()};
 $("#floorSel").addEventListener("change",async e=>{const [f,v]=e.target.value.split("|");S.floor=f;S.fver=+(v||1);save();syncForm();await autoShor(true);if(CUR){const p=pageOf(CUR);if(p.img&&!p.view){const im=await imgOf(p.img);if(im)p.view=fitView(im,CUR)}draw()}});
 $$(".chip[data-tool]").forEach(b=>b.onclick=()=>{TOOL=b.dataset.tool;syncForm()});
-$("#mergeT").onclick=()=>{if(!CUR)return;const p=pageOf(CUR);p.merge=!p.merge;save();syncForm();draw()};
+$("#mergeT").onclick=()=>{if(!CUR)return;const p=pageOf(CUR);p.merge=(p.merge===true||p.merge==="union")?false:"union";save();syncForm();draw()};
+$("#xorT").onclick=()=>{if(!CUR)return;const p=pageOf(CUR);p.merge=p.merge==="xor"?false:"xor";save();syncForm();draw()};
 for(const id of ["floor","part","crew","crewN","bS","bE","dS","dE","author","remark"])$("#"+id).addEventListener("input",e=>{S[id]=id==="crewN"?(e.target.value===""?"":+e.target.value):e.target.value;save();syncForm()});
 $("#loc").addEventListener("input",e=>{S.loc=e.target.value;S.locAuto=false;save();syncForm()});
 $("#cap").addEventListener("input",e=>{const p=pageOf(CUR);p.cap=e.target.value;p.capAuto=false;save()});
